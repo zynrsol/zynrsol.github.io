@@ -17,12 +17,13 @@
       --frame-pad: 10px;
       --frame-radius: 18px;
       --border: 2px solid rgba(255,255,255,.6);
+      --gap: 14px;
+      --gutter: 10px;
     }
 
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
+    html, body { height: 100%; margin: 0; }
     body {
-      margin: 0;
       font-family: 'VT323', system-ui, monospace;
       color: #ffffff;
       min-height: 100vh;
@@ -38,7 +39,6 @@
       background-size: cover;
       background-position: center;
       filter: blur(2px) brightness(0.8);
-      transform: scale(1.06);
       z-index: -2;
     }
 
@@ -48,6 +48,13 @@
       inset: 0;
       background: radial-gradient(1200px 800px at 50% 48%, rgba(10,10,10,.15), rgba(10,10,10,.45));
       z-index: -1;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      overflow: hidden;
     }
 
     main {
@@ -60,7 +67,6 @@
     .stack {
       display: grid;
       gap: 12px;
-      width: min(95vw, var(--frame-max-w));
       text-align: center;
     }
 
@@ -68,7 +74,6 @@
       margin: 0;
       font-size: clamp(42px, 10vw, 120px);
       letter-spacing: 0.02em;
-      line-height: 1;
       text-shadow: 0 2px 18px rgba(0,0,0,.35);
       animation: flicker 4s infinite;
     }
@@ -98,11 +103,7 @@
       transition: opacity 0.3s ease, transform 0.2s ease;
       opacity: 0.6;
     }
-
-    .socials a:hover {
-      opacity: 1;
-      transform: scale(1.08);
-    }
+    .socials a:hover { opacity: 1; transform: scale(1.08); }
 
     .frame {
       border: var(--border);
@@ -114,14 +115,32 @@
       height: var(--frame-h);
       position: relative;
       margin-top: 10px;
+      max-width: 100%;
+      margin-inline: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .viewport {
+      height: 100%;
+      overflow: hidden;
+      padding-inline: calc(var(--gutter) + var(--gap) / 2);
+      flex: 1;
+      max-width: 100%;
     }
 
     .track {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: var(--gap);
       height: 100%;
       will-change: transform;
+    }
+
+    .track::before,
+    .track::after {
+      content: "";
+      flex: 0 0 calc(var(--gap) / 2);
     }
 
     .slide {
@@ -141,6 +160,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @media (max-width: 480px) {
+      .frame { --frame-h: 220px; }
     }
 
     footer {
@@ -154,69 +179,80 @@
   </style>
 </head>
 <body>
-  <main>
-    <div class="stack">
-      <h1>ZYNR</h1>
-      <div class="socials">
-        <a href="#">x</a>
-        <span>●</span>
-        <a href="https://github.com/zynrsol" target="_blank">github</a>
-        <span>●</span>
-        <a href="#" target="_blank">instagram</a>
-      </div>
+  <div class="wrapper">
+    <main>
+      <div class="stack">
+        <h1>ZYNR</h1>
+        <div class="socials">
+          <a href="#">x</a>
+          <span>●</span>
+          <a href="https://github.com/zynrsol" target="_blank">github</a>
+          <span>●</span>
+          <a href="#" target="_blank">instagram</a>
+        </div>
 
-      <div class="frame" aria-label="Galerie défilante">
-        <div class="track" id="track">
-          <div class="slide"><img src="images/2077.webp"/></div>
-          <div class="slide"><img src="images/sunsex.jpg"/></div>
-          <div class="slide"><img src="images/1.jpeg"/></div>
-          <div class="slide"><img src="images/2.jpg"/></div>
-          <div class="slide"><img src="images/3.jpg"/></div>
-          <div class="slide"><img src="images/4.jpg"/></div>
-          <div class="slide"><img src="images/5.jpg"/></div>
-          <div class="slide"><img src="images/6.png"/></div>
-          <div class="slide"><img src="images/7.jpg"/></div>
-          <div class="slide"><img src="images/8.webp"/></div>
-          <div class="slide"><img src="images/9.png"/></div>
+        <div class="frame">
+          <div class="viewport">
+            <div class="track" id="track">
+              <div class="slide"><img src="images/2077.webp"/></div>
+              <div class="slide"><img src="images/sunsex.jpg"/></div>
+              <div class="slide"><img src="images/1.jpeg"/></div>
+              <div class="slide"><img src="images/2.jpg"/></div>
+              <div class="slide"><img src="images/3.jpg"/></div>
+              <div class="slide"><img src="images/4.jpg"/></div>
+              <div class="slide"><img src="images/5.jpg"/></div>
+              <div class="slide"><img src="images/6.png"/></div>
+              <div class="slide"><img src="images/7.jpg"/></div>
+              <div class="slide"><img src="images/8.webp"/></div>
+              <div class="slide"><img src="images/9.png"/></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </main>
+    </main>
 
-  <footer>
-    We're All Living In Each Other's Paranoia.
-  </footer>
+    <footer>
+      We're All Living In Each Other's Paranoia.
+    </footer>
+  </div>
 
   <script>
     const track = document.getElementById('track');
+    const originals = Array.from(track.children);
+
+    originals.forEach(s => track.appendChild(s.cloneNode(true)));
+
+    let pos = 0;
     let speed = 1;
-    let position = 0;
-  
-    const slides = Array.from(track.children);
-    track.innerHTML += track.innerHTML;
-  
-    const totalWidth = track.scrollWidth / 2;
-  
+
+    function seriesWidth() {
+      const styles = getComputedStyle(track);
+      const gap = parseFloat(styles.gap) || 0;
+      const oneSeries = Array.from(track.children).slice(0, originals.length);
+      const slidesW = oneSeries.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0);
+      const gapsW = gap * Math.max(0, oneSeries.length - 1);
+      return slidesW + gapsW + gap;
+    }
+
+    let totalW = seriesWidth();
+
     function animate() {
-      position -= speed;
-      if (Math.abs(position) >= totalWidth) {
-        position = 0;
-      }
-      track.style.transform = `translateX(${position}px)`;
+      pos -= speed;
+      if (pos <= -totalW) pos += totalW;
+      track.style.transform = `translateX(${pos}px)`;
       requestAnimationFrame(animate);
     }
-  
-    animate();
-  
-    track.parentElement.addEventListener('mouseenter', () => {
-      speed = 3;
-    });
-  
-    track.parentElement.addEventListener('mouseleave', () => {
-      speed = 1;
+    requestAnimationFrame(animate);
+
+    const frame = document.querySelector('.frame');
+    frame.addEventListener('mouseenter', () => speed = 3);
+    frame.addEventListener('mouseleave', () => speed = 1);
+
+    window.addEventListener('resize', () => {
+      const oldW = totalW;
+      totalW = seriesWidth();
+      pos = (pos / oldW) * totalW;
     });
   </script>
-  
 </body>
-
 </html>
