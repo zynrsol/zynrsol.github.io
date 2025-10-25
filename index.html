@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>zynr</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-url: url('images/background.gif');
+      --frame-max-w: 1100px;
+      --frame-h: 320px;
+      --frame-pad: 10px;
+      --frame-radius: 18px;
+      --border: 2px solid rgba(255,255,255,.6);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'VT323', system-ui, monospace;
+      color: #ffffff;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: var(--bg-url);
+      background-size: cover;
+      background-position: center;
+      filter: blur(2px) brightness(0.8);
+      transform: scale(1.06);
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(1200px 800px at 50% 48%, rgba(10,10,10,.15), rgba(10,10,10,.45));
+      z-index: -1;
+    }
+
+    main {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+      width: min(95vw, var(--frame-max-w));
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 10vw, 120px);
+      letter-spacing: 0.02em;
+      line-height: 1;
+      text-shadow: 0 2px 18px rgba(0,0,0,.35);
+      animation: flicker 4s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.3; }
+      21%, 23%, 56% { opacity: 0.6; }
+      50% { opacity: 0.8; }
+      70% { opacity: 0.4; }
+      72%, 73% { opacity: 0.9; }
+      90% { opacity: 0.5; }
+    }
+
+    .socials {
+      font-size: clamp(18px, 2.5vw, 28px);
+      opacity: 0.7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .socials a {
+      color: #fff;
+      text-decoration: none;
+      transition: opacity 0.3s ease, transform 0.2s ease;
+      opacity: 0.6;
+    }
+
+    .socials a:hover {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .frame {
+      border: var(--border);
+      border-radius: var(--frame-radius);
+      background: rgba(255,255,255,0.04);
+      box-shadow: 0 10px 40px rgba(0,0,0,.25) inset, 0 10px 30px rgba(0,0,0,.2);
+      padding: var(--frame-pad);
+      overflow: hidden;
+      height: var(--frame-h);
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .slide {
+      flex: 0 0 auto;
+      height: calc(var(--frame-h) - var(--frame-pad) * 2);
+      aspect-ratio: 16/9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.06);
+      display: grid;
+      place-items: center;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    footer {
+      position: fixed;
+      left: 0; right: 0; bottom: 8px;
+      text-align: center;
+      font-size: 16px;
+      opacity: .7;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="stack">
+      <h1>ZYNR</h1>
+      <div class="socials">
+        <a href="#">x</a>
+        <span>●</span>
+        <a href="https://github.com" target="_blank">github</a>
+        <span>●</span>
+        <a href="https://instagram.com" target="_blank">instagram</a>
+      </div>
+
+      <div class="frame" aria-label="Galerie défilante">
+        <div class="track" id="track">
+          <div class="slide"><img src="images/2077.webp"/></div>
+          <div class="slide"><img src="images/sunsex.jpg"/></div>
+          <div class="slide"><img src="images/1.jpeg"/></div>
+          <div class="slide"><img src="images/2.jpg"/></div>
+          <div class="slide"><img src="images/3.jpg"/></div>
+          <div class="slide"><img src="images/4.jpg"/></div>
+          <div class="slide"><img src="images/5.jpg"/></div>
+          <div class="slide"><img src="images/6.png"/></div>
+          <div class="slide"><img src="images/7.jpg"/></div>
+          <div class="slide"><img src="images/8.webp"/></div>
+          <div class="slide"><img src="images/9.png"/></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    We're All Living In Each Other's Paranoia.
+  </footer>
+
+  <script>
+    const track = document.getElementById('track');
+    let speed = 1;
+    let position = 0;
+  
+    const slides = Array.from(track.children);
+    track.innerHTML += track.innerHTML;
+  
+    const totalWidth = track.scrollWidth / 2;
+  
+    function animate() {
+      position -= speed;
+      if (Math.abs(position) >= totalWidth) {
+        position = 0;
+      }
+      track.style.transform = `translateX(${position}px)`;
+      requestAnimationFrame(animate);
+    }
+  
+    animate();
+  
+    track.parentElement.addEventListener('mouseenter', () => {
+      speed = 3;
+    });
+  
+    track.parentElement.addEventListener('mouseleave', () => {
+      speed = 1;
+    });
+  </script>
+  
+</body>
+</html>
